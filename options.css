@@ -1,0 +1,487 @@
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ───────── Üst bant ───────── */
+.hero {
+    background:
+        radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
+        var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+.hero-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 28px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+.hero-brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.hero-logo {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .18));
+}
+.hero h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+.hero p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.hero-btn { flex: none; border: 1px solid var(--border); background: var(--surface); }
+
+/* ───────── Yerleşim ───────── */
+.layout {
+    flex: 1;
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 24px;
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 20px;
+    align-items: start;
+}
+.side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.content { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+@media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+    .hero-inner { padding: 20px 16px; }
+}
+
+/* ───────── Panel ───────── */
+.panel {
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    transition: border-color .15s, box-shadow .15s;
+}
+.panel-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+.panel-head h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.panel-desc { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.count {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 8px;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    vertical-align: 1px;
+}
+.count:empty { display: none; }
+
+.chip {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+}
+.chip svg, .callout svg, .tile-icon svg, .empty-state svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* Düzenleme modunda formu vurgula */
+#formPanel.is-editing {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+/* ───────── Form ───────── */
+#accountForm, #passwordForm { display: flex; flex-direction: column; gap: 14px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.field input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.field input:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+.field input:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+#secretInput { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; padding-right: 44px; }
+
+.secret-wrap { position: relative; }
+.secret-wrap .icon-btn { position: absolute; top: 4px; right: 4px; }
+
+.hint { font-size: 12px; color: var(--muted); }
+
+.error {
+    margin: 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--warn) 12%, transparent);
+    color: var(--warn);
+    font-size: 13px;
+}
+
+.form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.form-actions .btn { height: 38px; padding: 0 18px; }
+#accountForm .btn-primary { flex: 1; }
+
+/* ───────── Bilgi kutusu ───────── */
+.callout {
+    display: flex;
+    gap: 10px;
+    padding: 14px 16px;
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+.callout svg { flex: none; margin-top: 1px; }
+.callout p { margin: 0; }
+.callout strong { color: var(--text); font-weight: 600; }
+
+/* ───────── Hesap listesi ───────── */
+.accounts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.accounts:empty { display: none; }
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 12px 12px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    transition: border-color .15s, background .15s;
+}
+.row:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.row.editing { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--bg)); }
+
+.row-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.row-label { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-meta { font: 12px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--muted); }
+
+.row-code {
+    font: 600 18px ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    letter-spacing: .05em;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.row-timer { width: 22px; height: 22px; flex: none; }
+.row-timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.row-timer circle { fill: none; stroke-width: 4; }
+.ring-bg { stroke: var(--ring-bg); }
+.ring {
+    stroke: var(--accent);
+    stroke-linecap: round;
+    stroke-dasharray: 94.25;
+    transition: stroke-dashoffset 1s linear;
+}
+.row.expiring .row-code { color: var(--warn); }
+.row.expiring .ring { stroke: var(--warn); }
+
+.row-actions {
+    display: flex;
+    gap: 2px;
+    padding-left: 10px;
+    border-left: 1px solid var(--border);
+    opacity: .55;
+    transition: opacity .15s;
+}
+.row:hover .row-actions, .row:focus-within .row-actions { opacity: 1; }
+.row-actions .icon-btn { width: 30px; height: 30px; }
+.row-actions .icon-btn svg { width: 16px; height: 16px; }
+.row-actions .icon-btn:disabled { opacity: .3; cursor: default; background: transparent; }
+.icon-btn.danger:hover { color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+
+@media (max-width: 560px) {
+    .row { flex-wrap: wrap; }
+    .row-actions {
+        width: 100%;
+        justify-content: flex-end;
+        padding: 8px 0 0;
+        border-left: 0;
+        border-top: 1px solid var(--border);
+        opacity: 1;
+    }
+}
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 32px 16px;
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+.empty-state svg { width: 28px; height: 28px; margin-bottom: 6px; color: var(--accent); }
+.empty-state strong { color: var(--text); font-size: 14px; }
+
+/* ───────── Yedekleme kutucukları ───────── */
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 560px) { .tiles { grid-template-columns: 1fr; } }
+
+.tile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .15s, transform .1s, background .15s;
+}
+.tile:hover { border-color: var(--accent); background: var(--surface-hover); }
+.tile:active { transform: scale(.99); }
+.tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tile-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--accent);
+}
+.tile-text { display: flex; flex-direction: column; gap: 2px; }
+.tile-text strong { font-size: 14px; font-weight: 600; }
+.tile-text span { font-size: 12px; color: var(--muted); }
+
+.status {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+}
+.status.is-error {
+    background: color-mix(in srgb, var(--warn) 12%, transparent);
+    color: var(--warn);
+}
+
+/* ───────── Şifre penceresi ───────── */
+.dialog {
+    width: min(420px, calc(100vw - 32px));
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .3);
+}
+.dialog::backdrop { background: rgba(10, 12, 16, .55); backdrop-filter: blur(2px); }
+.dialog h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.dialog-text { margin: -6px 0 4px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+
+/* ───────── Alt bilgi ───────── */
+.site-footer {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px 28px;
+    font-size: 12px;
+    color: var(--muted);
+}
+.site-footer a { font-weight: 600; }
+
+/* ───────── Görünüm seçici (üst bant) ───────── */
+.segmented {
+    display: inline-flex;
+    flex: none;
+    padding: 3px;
+    gap: 2px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+}
+.segmented button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+}
+.segmented button:hover { color: var(--text); }
+.segmented button[aria-checked="true"] {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+}
+.segmented svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+@media (max-width: 560px) {
+    .hero-inner { flex-wrap: wrap; }
+    .segmented button { padding: 0 10px; }
+}
+
+
+/* ───────── QR alanı ───────── */
+.dropzone {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 14px;
+    border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, var(--border));
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--accent) 5%, var(--bg));
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+}
+.dropzone:hover, .dropzone.is-over {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 10%, var(--bg));
+}
+.dropzone:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dropzone.is-busy { opacity: .6; pointer-events: none; }
+.dropzone-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: var(--on-accent);
+}
+.dropzone-icon svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.dropzone-text { display: flex; flex-direction: column; gap: 2px; }
+.dropzone-text strong { font-size: 14px; }
+.dropzone-text span { font-size: 12px; color: var(--muted); line-height: 1.5; }
+kbd {
+    padding: 0 5px;
+    border: 1px solid var(--border);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--surface);
+    font: 11px ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color: var(--text);
+}
+#qrStatus { margin-top: 10px; }
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+/* ───────── Popup'ta göster anahtarı ───────── */
+.switch { position: relative; flex: none; cursor: pointer; }
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch-track {
+    display: block;
+    width: 34px;
+    height: 20px;
+    border-radius: 99px;
+    background: var(--ring-bg);
+    transition: background .15s;
+}
+.switch-thumb {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .25);
+    transition: transform .15s;
+}
+.switch input:checked + .switch-track { background: var(--accent); }
+.switch input:checked + .switch-track .switch-thumb { transform: translateX(14px); }
+.switch input:focus-visible + .switch-track { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Popup'ta gizli hesaplar soluk görünsün */
+.row.is-hidden .row-info, .row.is-hidden .row-code, .row.is-hidden .row-timer { opacity: .45; }
+.row.is-hidden .row-label::after {
+    content: "Gizli";
+    margin-left: 8px;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--ring-bg);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* ───────── Kısa yeni-hesap vurgusu ───────── */
+@keyframes flash { from { background: color-mix(in srgb, var(--accent) 22%, var(--bg)); } }
+.row.just-added { animation: flash 1.6s ease-out; }
+
+/* ───────── Dışa / İçe aktar penceresi ───────── */
+.head-action { margin-left: auto; flex: none; }
+.dialog-wide { width: min(520px, calc(100vw - 32px)); }
+.dialog-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+.dialog-head .dialog-text { margin: 4px 0 0; }
+.dialog-close { flex: none; margin: -6px -6px 0 auto; }
+@media (max-width: 560px) {
+    .panel-head { flex-wrap: wrap; }
+    .head-action { margin-left: 46px; }
+}
