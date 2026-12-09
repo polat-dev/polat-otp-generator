@@ -10,21 +10,7 @@ const BACKUP_VERSION = 1;
 const PBKDF2_ITERATIONS = 600000;
 const MIN_PASSWORD_LENGTH = 6;
 
-const toBase64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
-const fromBase64 = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
-
-async function deriveKey(password, salt, iterations) {
-    const material = await crypto.subtle.importKey(
-        "raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]
-    );
-    return crypto.subtle.deriveKey(
-        { name: "PBKDF2", hash: "SHA-256", salt, iterations },
-        material,
-        { name: "AES-GCM", length: 256 },
-        false,
-        ["encrypt", "decrypt"]
-    );
-}
+// toBase64, fromBase64 ve deriveKey common.js'te (ana şifre kasası da kullanıyor).
 
 // Hesap listesini şifreli yedek dosyasının içeriğine (JSON metni) çevirir.
 async function encryptBackup(accounts, password) {

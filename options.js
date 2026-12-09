@@ -17,17 +17,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     const count = document.getElementById("count");
     const rowTemplate = document.getElementById("rowTemplate");
 
-    let accounts = await loadAccounts();
+    // Şifre penceresinin formu hiçbir durumda sayfayı yeniden yüklemesin
+    document.getElementById("passwordForm").addEventListener("submit", (e) => e.preventDefault());
+
+    let accounts = [];
     let editingId = null;
     let justAddedId = null;
-
-    // Başka bir sekmede/popup'ta değişirse listeyi güncel tut
-    chrome.storage.onChanged.addListener((changes, area) => {
-        if (area === "local" && changes[STORAGE_KEY]) {
-            accounts = changes[STORAGE_KEY].newValue || [];
-            render();
-        }
-    });
 
     document.getElementById("toggleSecret").addEventListener("click", () => {
         secretInput.type = secretInput.type === "password" ? "text" : "password";
@@ -303,9 +298,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         qrStatus.classList.add("hidden");
     }
 
-    // Popup'taki "Ekrandaki QR'ı tara" ile okunmuş bir hesap varsa ekle
-    const pending = await chrome.storage.session.get(PENDING_QR_KEY);
-    if (pending[PENDING_QR_KEY]) {
+    // Popup'taki "Ekrandaki QR'ı tara" ile okunmuş bir hesap varsa ekle (kilit açıkken)
+    async function addPendingQr() {
+        const pending = await chrome.storage.session.get(PENDING_QR_KEY);
+        if (!pending[PENDING_QR_KEY]) return;
         await chrome.storage.session.remove(PENDING_QR_KEY);
         await addFromQr(pending[PENDING_QR_KEY]);
     }
@@ -428,8 +424,170 @@ document.addEventListener("DOMContentLoaded", async () => {
         backupStatus.classList.add("hidden");
     }
 
-    render();
-    setInterval(updateCodes, 1000);
+    // ───────────── Ana şifre ─────────────
+
+    const lockScreen = document.getElementById("lockScreen");
+    const layout = document.getElementById("layout");
+    const unlockForm = document.getElementById("unlockForm");
+    const unlockInput = document.getElementById("unlockInput");
+    const unlockError = document.getElementById("unlockError");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const securityDesc = document.getElementById("securityDesc");
+    const securityOn = document.getElementById("securityOn");
+    const securityOff = document.getElementById("securityOff");
+    const securityStatus = document.getElementById("securityStatus");
+    const autoLockSelect = document.getElementById("autoLock");
+    let state = "none";
+
+    // Hesaplar ya da kilit durumu değişince (popup'ta / başka sekmede de olsa) sayfayı güncelle
+    const refresh = watchAccounts(async () => {
+        const ctx = await vaultContext();
+        state = ctx.state;
+        const locked = state === "locked";
+        lockScreen.classList.toggle("hidden", !locked);
+        layout.classList.toggle("hidden", locked);
+
+        if (locked) {
+            accounts = [];
+            if (editingId) resetForm();
+            if (backupDialog.open) backupDialog.close();
+            document.getElementById("passwordDialog").close();
+            render();
+            unlockInput.focus();
+            return;
+        }
+
+        securityOn.classList.toggle("hidden", state !== "unlocked");
+        securityOff.classList.toggle("hidden", state === "unlocked");
+        securityDesc.textContent = state === "unlocked"
+            ? "Açık. Hesaplar bu bilgisayarda şifreli saklanıyor."
+            : "Kapalı. Hesaplar bu bilgisayarda şifresiz saklanıyor.";
+        if (state === "unlocked") autoLockSelect.value = String(ctx.vault.autoLockMinutes ?? DEFAULT_AUTO_LOCK);
+
+        try {
+            accounts = await loadAccounts();
+        } catch (err) {
+            if (err instanceof VaultLockedError) return refresh();
+            throw err;
+        }
+        render();
+        await addPendingQr();
+    });
+
+    unlockForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        unlockError.classList.add("hidden");
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = "Açılıyor…";
+        try {
+            await unlockVault(unlockInput.value);
+            unlockForm.reset();
+        } catch (err) {
+            unlockError.textContent = err.message;
+            unlockError.classList.remove("hidden");
+            unlockInput.select();
+        } finally {
+            unlockBtn.disabled = false;
+            unlockBtn.textContent = "Kilidi aç";
+        }
+    });
+
+    document.getElementById("vaultEnable").addEventListener("click", () => {
+        hideSecurityStatus();
+        askPassword({
+            title: "Ana şifre belirle",
+            text: "Hesaplar bu şifreyle şifrelenip saklanacak; kodları görmek için kilidi açmanız gerekecek. "
+                + "Şifre unutulursa hesaplar açılamaz, önce bir yedek almanız önerilir.",
+            submitLabel: "Şifrele",
+            confirm: true,
+            minLength: MIN_MASTER_LENGTH,
+            onSubmit: async (password) => {
+                await enableVault(password);
+                showSecurityStatus("Ana şifre belirlendi, hesaplar şifrelendi.");
+            },
+        });
+    });
+
+    document.getElementById("vaultLock").addEventListener("click", () => lockVault());
+
+    document.getElementById("vaultChange").addEventListener("click", async () => {
+        hideSecurityStatus();
+        let current = null;
+        await askPassword({
+            title: "Şifreyi değiştir",
+            text: "Önce mevcut ana şifrenizi girin.",
+            submitLabel: "Devam",
+            confirm: false,
+            minLength: 1,
+            onSubmit: async (password) => {
+                const { [VAULT_KEY]: vault } = await chrome.storage.local.get(VAULT_KEY);
+                await openVault(vault, password); // yanlışsa hata fırlatır, pencere açık kalır
+                current = password;
+            },
+        });
+        if (current === null) return;
+        await askPassword({
+            title: "Yeni ana şifre",
+            text: "Hesaplar yeni şifreyle yeniden şifrelenecek.",
+            submitLabel: "Değiştir",
+            confirm: true,
+            minLength: MIN_MASTER_LENGTH,
+            onSubmit: async (password) => {
+                await changeVaultPassword(current, password);
+                showSecurityStatus("Ana şifre değiştirildi.");
+            },
+        });
+    });
+
+    document.getElementById("vaultDisable").addEventListener("click", () => {
+        hideSecurityStatus();
+        askPassword({
+            title: "Ana şifreyi kaldır",
+            text: "Hesaplar bu bilgisayarda yeniden şifresiz saklanacak. Onaylamak için ana şifrenizi girin.",
+            submitLabel: "Kaldır",
+            confirm: false,
+            minLength: 1,
+            onSubmit: async (password) => {
+                await disableVault(password);
+                showSecurityStatus("Ana şifre kaldırıldı.");
+            },
+        });
+    });
+
+    autoLockSelect.addEventListener("change", async () => {
+        await setAutoLock(Number(autoLockSelect.value));
+        showSecurityStatus("Otomatik kilit ayarı kaydedildi.");
+    });
+
+    function showSecurityStatus(message, isError = false) {
+        securityStatus.textContent = message;
+        securityStatus.classList.toggle("is-error", isError);
+        securityStatus.classList.remove("hidden");
+    }
+
+    function hideSecurityStatus() {
+        securityStatus.classList.add("hidden");
+    }
+
+    // Sayfa kullanıldıkça otomatik kilit süresi baştan başlasın (en fazla 30 sn'de bir yazar)
+    let lastTouch = 0;
+    const onActivity = () => {
+        if (state !== "unlocked" || Date.now() - lastTouch < 30000) return;
+        lastTouch = Date.now();
+        touchVault();
+    };
+    document.addEventListener("pointerdown", onActivity);
+    document.addEventListener("keydown", onActivity);
+
+    await refresh();
+    if (state === "unlocked") touchVault();
+
+    let ticks = 0;
+    setInterval(() => {
+        updateCodes();
+        // Otomatik kilit zamanı geldiyse kilitle (vaultState süresi geçmiş anahtarı siler)
+        if (state === "unlocked" && ++ticks % 5 === 0) vaultState();
+    }, 1000);
 });
 
 // Düzenleme formunda gösterilecek secret. Basamak/süre/algoritma varsayılandan farklıysa
@@ -456,7 +614,7 @@ function setupThemePicker() {
 
 // Şifre penceresini açar. onSubmit hata fırlatırsa (ör. yanlış şifre) pencere açık kalır
 // ve hata gösterilir; başarılı olursa veya Vazgeç'e basılırsa kapanır.
-function askPassword({ title, text, submitLabel, confirm, onSubmit }) {
+function askPassword({ title, text, submitLabel, confirm, onSubmit, minLength = MIN_PASSWORD_LENGTH }) {
     const dialog = document.getElementById("passwordDialog");
     const form = document.getElementById("passwordForm");
     const input = document.getElementById("passwordInput");
@@ -483,7 +641,7 @@ function askPassword({ title, text, submitLabel, confirm, onSubmit }) {
         const close = () => {
             form.removeEventListener("submit", onFormSubmit);
             cancelBtn.removeEventListener("click", close);
-            dialog.removeEventListener("cancel", close);
+            dialog.removeEventListener("close", onDialogClose);
             form.reset();
             if (dialog.open) dialog.close();
             resolve();
@@ -494,8 +652,8 @@ function askPassword({ title, text, submitLabel, confirm, onSubmit }) {
             error.classList.add("hidden");
             const password = input.value;
 
-            if (password.length < MIN_PASSWORD_LENGTH) {
-                return showError(`Şifre en az ${MIN_PASSWORD_LENGTH} karakter olmalı.`);
+            if (password.length < minLength) {
+                return showError(minLength > 1 ? `Şifre en az ${minLength} karakter olmalı.` : "Şifreyi girin.");
             }
             if (confirm && password !== confirmInput.value) {
                 return showError("Şifreler aynı değil.");
@@ -518,7 +676,10 @@ function askPassword({ title, text, submitLabel, confirm, onSubmit }) {
 
         form.addEventListener("submit", onFormSubmit);
         cancelBtn.addEventListener("click", close);
-        dialog.addEventListener("cancel", close);
+        // Esc ile ya da sayfa kilitlenince kapanırsa da temizlensin. "close" olayı geç gelir:
+        // bir önceki pencerenin kapanışı bu pencere açıkken gelirse yok sayılır.
+        const onDialogClose = () => { if (!dialog.open) close(); };
+        dialog.addEventListener("close", onDialogClose);
         dialog.showModal();
         input.focus();
     });

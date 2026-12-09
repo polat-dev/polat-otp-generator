@@ -42,7 +42,30 @@
         </div>
     </header>
 
-    <main class="layout">
+    <!-- Ana şifre varsa ve kilit kapalıysa ayarlar yerine bu görünür -->
+    <main class="lock-page hidden" id="lockScreen">
+        <form class="panel lock-panel" id="unlockForm" autocomplete="off" novalidate>
+            <div class="panel-head">
+                <span class="chip" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg></span>
+                <div>
+                    <h2>Hesaplar kilitli</h2>
+                    <p class="panel-desc">Hesapları görmek ve yönetmek için ana şifrenizi girin.</p>
+                </div>
+            </div>
+            <label class="field">
+                <span>Ana şifre</span>
+                <input id="unlockInput" type="password" autocomplete="current-password">
+            </label>
+            <p id="unlockError" class="error hidden" role="alert"></p>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="unlockBtn">Kilidi aç</button>
+            </div>
+            <p class="hint">Ana şifreyi unuttuysanız hesaplar açılamaz. Eklentiyi kaldırıp yeniden kurarak
+                sıfırlayabilir, hesapları bir yedek dosyasından geri yükleyebilirsiniz.</p>
+        </form>
+    </main>
+
+    <main class="layout" id="layout">
         <!-- Sol: hesap ekleme formu -->
         <aside class="side">
             <section class="panel" id="formPanel">
@@ -98,6 +121,37 @@
                         <button type="submit" class="btn btn-primary" id="submitBtn">Ekle</button>
                     </div>
                 </form>
+            </section>
+
+            <section class="panel" id="securityPanel">
+                <div class="panel-head">
+                    <span class="chip" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg></span>
+                    <div>
+                        <h2>Ana şifre</h2>
+                        <p class="panel-desc" id="securityDesc"></p>
+                    </div>
+                </div>
+                <div class="security-actions" id="securityOff">
+                    <button type="button" class="btn btn-primary" id="vaultEnable">Ana şifre belirle</button>
+                </div>
+                <div class="security-on hidden" id="securityOn">
+                    <label class="field">
+                        <span>Otomatik kilit</span>
+                        <select id="autoLock">
+                            <option value="5">5 dakika kullanılmayınca</option>
+                            <option value="15">15 dakika kullanılmayınca</option>
+                            <option value="30">30 dakika kullanılmayınca</option>
+                            <option value="60">1 saat kullanılmayınca</option>
+                            <option value="0">Sadece tarayıcı kapanınca</option>
+                        </select>
+                    </label>
+                    <div class="security-actions">
+                        <button type="button" class="btn" id="vaultLock">Şimdi kilitle</button>
+                        <button type="button" class="btn" id="vaultChange">Şifreyi değiştir</button>
+                        <button type="button" class="btn btn-danger" id="vaultDisable">Kaldır</button>
+                    </div>
+                </div>
+                <p class="status hidden" id="securityStatus" role="status"></p>
             </section>
 
             <div class="callout">

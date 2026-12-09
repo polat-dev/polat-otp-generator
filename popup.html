@@ -18,6 +18,12 @@
             <h1>POLAT OTP Generator</h1>
         </div>
         <div class="header-actions">
+            <button class="icon-btn hidden" id="lockNow" title="Şimdi kilitle" aria-label="Şimdi kilitle">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="11" width="16" height="10" rx="2" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+            </button>
             <button class="icon-btn" id="scanQr" title="Ekrandaki QR kodu tara ve hesap ekle" aria-label="Ekrandaki QR kodu tara">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16" />
@@ -42,6 +48,18 @@
     </header>
 
     <p class="scan-status hidden" id="scanStatus" role="status"></p>
+
+    <!-- Ana şifre varsa ve kilit kapalıysa -->
+    <form class="lock hidden" id="lockScreen" autocomplete="off" novalidate>
+        <svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
+        <p>Hesaplar kilitli. Kodları görmek için ana şifrenizi girin.</p>
+        <input id="unlockInput" type="password" autocomplete="current-password" placeholder="Ana şifre" aria-label="Ana şifre">
+        <p class="lock-error hidden" id="unlockError" role="alert"></p>
+        <button class="btn btn-primary" type="submit" id="unlockBtn">Kilidi aç</button>
+    </form>
 
     <!-- Kartlar ayarlar sayfasında eklenen hesaplardan oluşturulur -->
     <main class="list" id="otpList"></main>

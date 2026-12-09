@@ -89,17 +89,72 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     }
 
-    // Ayarlar sayfasında değişiklik olursa popup açıkken de güncellensin
-    chrome.storage.onChanged.addListener((changes, area) => {
-        if (area === "local" && changes[STORAGE_KEY]) build(changes[STORAGE_KEY].newValue || []);
+    // ───────────── Ana şifre kilidi ─────────────
+
+    const lockScreen = document.getElementById("lockScreen");
+    const unlockInput = document.getElementById("unlockInput");
+    const unlockError = document.getElementById("unlockError");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const lockNow = document.getElementById("lockNow");
+    let state = "none";
+
+    function showLocked(locked) {
+        lockScreen.classList.toggle("hidden", !locked);
+        lockNow.classList.toggle("hidden", state !== "unlocked");
+        if (locked) {
+            build([]);
+            [emptyState, list, footerHint].forEach((el) => el.classList.add("hidden"));
+            unlockInput.focus();
+        }
+    }
+
+    // Hesaplar ya da kilit durumu değişince (ayarlar sayfasında da olsa) yeniden çiz
+    const refresh = watchAccounts(async () => {
+        state = await vaultState();
+        if (state === "locked") return showLocked(true);
+        showLocked(false);
+        try {
+            build(await loadAccounts());
+        } catch (err) {
+            if (err instanceof VaultLockedError) { state = "locked"; showLocked(true); }
+            else throw err;
+        }
     });
 
-    build(await loadAccounts());
-    setInterval(tick, 1000);
+    lockScreen.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        unlockError.classList.add("hidden");
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = "Açılıyor…";
+        try {
+            await unlockVault(unlockInput.value);
+            unlockInput.value = "";
+        } catch (err) {
+            unlockError.textContent = err.message;
+            unlockError.classList.remove("hidden");
+            unlockInput.select();
+        } finally {
+            unlockBtn.disabled = false;
+            unlockBtn.textContent = "Kilidi aç";
+        }
+    });
+
+    lockNow.addEventListener("click", () => lockVault());
+
+    await refresh();
+    if (state === "unlocked") touchVault(); // popup açıldı: otomatik kilit süresi baştan başlasın
+
+    let ticks = 0;
+    setInterval(() => {
+        tick();
+        // Otomatik kilit zamanı geldiyse kilitle (vaultState süresi geçmiş anahtarı siler)
+        if (state === "unlocked" && ++ticks % 5 === 0) vaultState();
+    }, 1000);
 });
 
 async function copyCode(card) {
     if (!card.code) return;
+    touchVault();
     try {
         await navigator.clipboard.writeText(card.code);
         card.el.classList.add("is-copied");

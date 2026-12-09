@@ -485,3 +485,38 @@ kbd {
     .panel-head { flex-wrap: wrap; }
     .head-action { margin-left: 46px; }
 }
+
+/* ───────── Ana şifre ───────── */
+#unlockForm { display: flex; flex-direction: column; gap: 14px; }
+.lock-page {
+    flex: 1;
+    display: grid;
+    place-items: start center;
+    padding: 48px 16px;
+}
+.lock-panel { width: min(420px, 100%); }
+.lock-panel .panel-head { margin-bottom: 4px; }
+.lock-panel .hint { margin: 0; line-height: 1.5; }
+
+.security-on { display: flex; flex-direction: column; gap: 14px; }
+.security-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.security-actions .btn { height: 36px; padding: 0 14px; }
+#vaultEnable { flex: 1; height: 38px; }
+.btn-danger { color: var(--warn); }
+.btn-danger:hover { background: color-mix(in srgb, var(--warn) 10%, transparent); }
+
+.field select {
+    width: 100%;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    outline: none;
+}
+.field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+}
